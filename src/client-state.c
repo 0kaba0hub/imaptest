@@ -1240,16 +1240,17 @@ int imap_client_plan_send_next_cmd(struct imap_client *client)
 	ARRAY_TYPE(seq_range) seq_range = ARRAY_INIT;
 	unsigned int i, j, seq1, seq2, count, msgs, owner;
 
+	if (client->compress_enabling) {
+		/* wait until COMPRESS is enabled; the plan keeps its first
+		   state for then */
+		return 0;
+	}
 	state = client_eat_first_plan(client);
 
 	msgs = array_count(&client->view->uidmap);
 	if (msgs == 0 && states[state].login_state == LSTATE_SELECTED) {
 		/* no messages, no point in doing this command */
 		return 1;
-	}
-	if (client->compress_enabling) {
-		/* wait until COMPRESS is enabled */
-		return 0;
 	}
 
 	if (client->append_unfinished && state != STATE_APPEND) {
