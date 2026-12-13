@@ -1,0 +1,50 @@
+name: image
+
+# Builds imaptest from this branch on the yarilo base and pushes it to GHCR:
+# a pull request's head under pr-<sha>, yarilo-patches under yarilo-<sha>.
+# The stand's tooling takes an image by digest; the job prints it.
+
+on:
+  push:
+    branches: [yarilo-patches]
+  pull_request:
+    branches: [yarilo-patches]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  image:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - name: Tag
+        id: tag
+        run: |
+          sha=$(git rev-parse --short=8 HEAD)
+          if [ "${{ github.event_name }}" = pull_request ]; then
+            echo "tag=pr-$sha" >> "$GITHUB_OUTPUT"
+          else
+            echo "tag=yarilo-$sha" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        id: build
+        with:
+          context: .
+          file: docker/Dockerfile
+          platforms: linux/amd64
+          push: true
+          tags: ghcr.io/${{ github.repository_owner }}/imaptest:${{ steps.tag.outputs.tag }}
+      - name: Smoke
+        run: docker run --rm "ghcr.io/${{ github.repository_owner }}/imaptest@${{ steps.build.outputs.digest }}" --help 2>&1 | head -3 || true
+      - name: Digest
+        run: echo "::notice::ghcr.io/${{ github.repository_owner }}/imaptest:${{ steps.tag.outputs.tag }}@${{ steps.build.outputs.digest }}"
