@@ -44,7 +44,11 @@ jobs:
           platforms: linux/amd64
           push: true
           tags: ghcr.io/${{ github.repository_owner }}/imaptest:${{ steps.tag.outputs.tag }}
+      ## The binary must start in the image: --help exits 0 and prints its usage.
       - name: Smoke
-        run: docker run --rm "ghcr.io/${{ github.repository_owner }}/imaptest@${{ steps.build.outputs.digest }}" --help 2>&1 | head -3 || true
+        run: |
+          out=$(docker run --rm "ghcr.io/${{ github.repository_owner }}/imaptest@${{ steps.build.outputs.digest }}" --help 2>&1)
+          printf '%s\n' "$out" | head -3
+          printf '%s\n' "$out" | head -1 | grep -q '^Usage: imaptest'
       - name: Digest
         run: echo "::notice::ghcr.io/${{ github.repository_owner }}/imaptest:${{ steps.tag.outputs.tag }}@${{ steps.build.outputs.digest }}"
