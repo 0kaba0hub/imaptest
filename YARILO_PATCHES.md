@@ -27,6 +27,7 @@ The patches here are carried for yarilo only; none is proposed upstream.
 - `.github/workflows/image.yml` and `docker/Dockerfile`: imaptest from this
   branch on `alpine:3.25`, linked against the Dovecot libraries at a pinned
   commit, pushed to `ghcr.io/0kaba0hub/imaptest` as `pr-<sha>` for a pull
-  request and `yarilo-<sha>` for this branch. The stand takes it by digest.
+  request, `yarilo-<sha>` for a push to this branch and `manual-<sha>` for a
+  manual run. The stand takes it by digest.
 - Upstream's two workflows are removed; the root `Dockerfile`, which fetches
   upstream's nightly binary, is left as upstream has it.

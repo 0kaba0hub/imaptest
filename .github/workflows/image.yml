@@ -1,7 +1,8 @@
 name: image
 
 # Builds imaptest from this branch on the yarilo base and pushes it to GHCR:
-# a pull request's head under pr-<sha>, yarilo-patches under yarilo-<sha>.
+# a pull request's head under pr-<sha>, a push to yarilo-patches under
+# yarilo-<sha>, a manual run on any ref under manual-<sha>.
 # The stand's tooling takes an image by digest; the job prints it.
 
 on:
@@ -26,11 +27,11 @@ jobs:
         id: tag
         run: |
           sha=$(git rev-parse --short=8 HEAD)
-          if [ "${{ github.event_name }}" = pull_request ]; then
-            echo "tag=pr-$sha" >> "$GITHUB_OUTPUT"
-          else
-            echo "tag=yarilo-$sha" >> "$GITHUB_OUTPUT"
-          fi
+          case "${{ github.event_name }}" in
+            pull_request) echo "tag=pr-$sha" >> "$GITHUB_OUTPUT" ;;
+            push) echo "tag=yarilo-$sha" >> "$GITHUB_OUTPUT" ;;
+            *) echo "tag=manual-$sha" >> "$GITHUB_OUTPUT" ;;
+          esac
       - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
         with:
           registry: ghcr.io
