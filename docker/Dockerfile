@@ -22,7 +22,7 @@ RUN cd /imaptest && autoreconf -if >/dev/null && \
 
 FROM alpine:3.25@sha256:69447917796609cfd4bc55d0e4989e311549510ca3c5ee4eb768e25dce5f78bc AS runtime
 # hadolint ignore=DL3018
-RUN apk upgrade --no-cache && apk add --no-cache libssl3 libcrypto3 zlib pcre2 && \
+RUN apk upgrade --no-cache && apk add --no-cache libssl3 libcrypto3 zlib libpcre2-32 && \
     adduser -D -H -u 10001 imaptest
 COPY --from=build /imaptest/src/imaptest /usr/local/bin/imaptest
 COPY --from=build /core/src/lib-dovecot/.libs/libdovecot.so* /usr/local/lib/
