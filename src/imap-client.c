@@ -689,15 +689,21 @@ imap_client_input_args(struct imap_client *client, const struct imap_arg *args)
 	imap_client_cmd_reply_finish(client);
 	o_stream_uncork(client->client.output);
 
-	bool compress = FALSE;
+	bool compress = FALSE, compress_refused = FALSE;
 	if (cmd->compress_on_ok) {
 		i_assert(client->compress_enabling);
 		client->compress_enabling = FALSE;
 		compress = (reply == REPLY_OK);
+		compress_refused = !compress;
 	}
 	command_free(cmd);
 	if (compress)
 		return imap_client_enable_compress(client);
+	if (compress_refused) {
+		/* The commands held back while COMPRESS was pending go now,
+		   uncompressed, as they do after an OK once it is enabled. */
+		(void)client_send_more_commands(&client->client);
+	}
 	return 0;
 }
 
