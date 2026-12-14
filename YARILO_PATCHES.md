@@ -18,6 +18,7 @@ The patches here are carried for yarilo only; none is proposed upstream.
 | Patch | What it changes | Upstream PR |
 |:---|:---|:---|
 | COMPRESS keeps the plan | `imap_client_plan_send_next_cmd()` checks `compress_enabling` before it takes the first state off the plan, so the state waits for the compressed stream instead of being dropped | none |
+| A refused COMPRESS goes on | after a NO or BAD to COMPRESS, `imap_client_input_tagged()` sends the commands held back while it was pending, as the OK path does once compression is on; before, nothing sent them and the session stopped (docs-internal#439) | none |
 
 ## What else is on this branch
 
